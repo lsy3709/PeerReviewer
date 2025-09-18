@@ -43,31 +43,44 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   const [loading, setLoading] = useState(true);
 
   const signup = async (email: string, password: string, displayName: string) => {
-    const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-    const user = userCredential.user;
-    
-    // Create user profile in Firestore
-    const userProfile: AppUser = {
-      uid: user.uid,
-      email: email,
-      displayName: displayName,
-      role: 'member',
-      lastLoginAt: new Date(),
-      createdAt: new Date()
-    };
-    
-    await setDoc(doc(db, 'users', user.uid), userProfile);
-    
-    return user;
+    try {
+      console.log('Starting signup process for:', email);
+      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      const user = userCredential.user;
+      console.log('Firebase auth user created:', user.uid);
+      
+      // Create user profile in Firestore
+      const userProfile: AppUser = {
+        uid: user.uid,
+        email: email,
+        displayName: displayName,
+        role: 'member',
+        lastLoginAt: new Date(),
+        createdAt: new Date()
+      };
+      
+      console.log('Attempting to save user profile to Firestore...');
+      await setDoc(doc(db, 'users', user.uid), userProfile);
+      console.log('User profile saved successfully');
+      
+      return user;
+    } catch (error) {
+      console.error('Signup error:', error);
+      throw error;
+    }
   };
 
   const login = async (email: string, password: string) => {
     const userCredential = await signInWithEmailAndPassword(auth, email, password);
     
     // Update last login
-    await setDoc(doc(db, 'users', userCredential.user.uid), {
-      lastLoginAt: new Date()
-    }, { merge: true });
+    try {
+      await setDoc(doc(db, 'users', userCredential.user.uid), {
+        lastLoginAt: new Date()
+      }, { merge: true });
+    } catch (error) {
+      console.warn('Failed to update last login time:', error);
+    }
     
     return userCredential.user;
   };
@@ -79,57 +92,85 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   const createTeam = async (teamData: Partial<Team>): Promise<string> => {
     if (!currentUser || !userProfile) throw new Error('User not authenticated');
     
-    const teamId = `team_${Date.now()}`;
-    const team: Team = {
-      id: teamId,
-      name: teamData.name || '',
-      leaderId: currentUser.uid,
-      members: teamData.members || [{
-        name: userProfile.displayName,
-        email: userProfile.email,
-        role: 'leader'
-      }],
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      isActive: true
-    };
-    
-    await setDoc(doc(db, 'teams', teamId), team);
-    
-    // Update user profile with team ID
-    await setDoc(doc(db, 'users', currentUser.uid), {
-      teamId: teamId
-    }, { merge: true });
-    
-    setUserTeam(team);
-    return teamId;
+    try {
+      console.log('Starting team creation process...');
+      const teamId = `team_${Date.now()}`;
+      const team: Team = {
+        id: teamId,
+        name: teamData.name || '',
+        leaderId: currentUser.uid,
+        members: teamData.members || [{
+          name: userProfile.displayName,
+          email: userProfile.email,
+          role: 'leader'
+        }],
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        isActive: true
+      };
+      
+      console.log('Attempting to save team to Firestore:', team);
+      await setDoc(doc(db, 'teams', teamId), team);
+      console.log('Team saved successfully');
+      
+      // Update user profile with team ID
+      console.log('Updating user profile with team ID...');
+      await setDoc(doc(db, 'users', currentUser.uid), {
+        teamId: teamId
+      }, { merge: true });
+      console.log('User profile updated successfully');
+      
+      setUserTeam(team);
+      return teamId;
+    } catch (error) {
+      console.error('Team creation error:', error);
+      throw error;
+    }
   };
 
   const joinTeam = async (teamId: string) => {
     if (!currentUser) throw new Error('User not authenticated');
     
-    await setDoc(doc(db, 'users', currentUser.uid), {
-      teamId: teamId
-    }, { merge: true });
+    try {
+      await setDoc(doc(db, 'users', currentUser.uid), {
+        teamId: teamId
+      }, { merge: true });
+    } catch (error) {
+      console.error('Failed to join team:', error);
+      throw error;
+    }
   };
 
   const loadUserProfile = async (user: User) => {
     try {
+      console.log('Loading user profile for:', user.uid);
       const userDoc = await getDoc(doc(db, 'users', user.uid));
       if (userDoc.exists()) {
         const profile = userDoc.data() as AppUser;
+        console.log('User profile loaded:', profile);
         setUserProfile(profile);
         
         // Load team if user has one
         if (profile.teamId) {
+          console.log('Loading team data for:', profile.teamId);
           const teamDoc = await getDoc(doc(db, 'teams', profile.teamId));
           if (teamDoc.exists()) {
-            setUserTeam(teamDoc.data() as Team);
+            const teamData = teamDoc.data() as Team;
+            console.log('Team data loaded:', teamData);
+            setUserTeam(teamData);
           }
         }
+      } else {
+        console.log('No user profile found in Firestore for:', user.uid);
       }
     } catch (error) {
       console.error('Error loading user profile:', error);
+      if (error instanceof Error) {
+        console.error('Error details:', {
+          message: error.message,
+          stack: error.stack
+        });
+      }
     }
   };
 
