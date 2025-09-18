@@ -17,13 +17,14 @@ interface LayoutProps {
 }
 
 export const Layout = ({ children }: LayoutProps) => {
-  const [location] = useLocation();
+  const [, setLocation] = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { currentUser, userProfile, logout } = useAuth();
-
+  
   const handleLogout = async () => {
     try {
       await logout();
+      setLocation('/');
     } catch (error) {
       console.error('Logout error:', error);
     }

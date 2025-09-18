@@ -134,6 +134,11 @@ export const Dashboard = () => {
             팀 생성하기
           </Button>
         </div>
+        
+        <AuthModal 
+          open={showAuthModal} 
+          onOpenChange={setShowAuthModal}
+        />
       </div>
     );
   }
@@ -381,10 +386,6 @@ export const Dashboard = () => {
         open={showProjectModal} 
         onOpenChange={setShowProjectModal}
         onProjectCreated={loadProjects}
-      />
-      <AuthModal 
-        open={showAuthModal} 
-        onOpenChange={setShowAuthModal}
       />
     </div>
   );
