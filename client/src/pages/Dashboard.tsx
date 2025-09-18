@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { ProjectModal } from '@/components/modals/ProjectModal';
+import { AuthModal } from '@/components/modals/AuthModal';
 import { useLocation } from 'wouter';
 import { 
   FolderOpen, 
@@ -25,6 +26,7 @@ export const Dashboard = () => {
   const [projects, setProjects] = useState<Project[]>([]);
   const [evaluations, setEvaluations] = useState<Evaluation[]>([]);
   const [showProjectModal, setShowProjectModal] = useState(false);
+  const [showAuthModal, setShowAuthModal] = useState(false);
   const [loading, setLoading] = useState(true);
 
   // Stats calculations
@@ -128,7 +130,7 @@ export const Dashboard = () => {
           <p className="text-muted-foreground mb-4">
             TeamEval을 사용하려면 먼저 팀을 생성하거나 팀에 가입해야 합니다.
           </p>
-          <Button onClick={() => setShowProjectModal(true)} data-testid="button-create-team">
+          <Button onClick={() => setShowAuthModal(true)} data-testid="button-create-team">
             팀 생성하기
           </Button>
         </div>
@@ -379,6 +381,10 @@ export const Dashboard = () => {
         open={showProjectModal} 
         onOpenChange={setShowProjectModal}
         onProjectCreated={loadProjects}
+      />
+      <AuthModal 
+        open={showAuthModal} 
+        onOpenChange={setShowAuthModal}
       />
     </div>
   );
