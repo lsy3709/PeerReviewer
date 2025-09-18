@@ -70,7 +70,7 @@ export const Landing = () => {
               <Button
                 variant="outline"
                 onClick={handleLogin}
-                className="border-2 border-white text-white hover:bg-white hover:text-primary px-8 py-3 text-lg font-semibold"
+                className="border-2 border-white text-white bg-transparent hover:bg-white hover:text-primary px-8 py-3 text-lg font-semibold transition-colors"
                 data-testid="button-login"
               >
                 로그인
