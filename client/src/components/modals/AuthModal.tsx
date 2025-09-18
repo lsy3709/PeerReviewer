@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
+import { Team } from '@shared/schema';
 import {
   Dialog,
   DialogContent,
@@ -71,7 +72,7 @@ export const AuthModal = ({ open, onOpenChange }: AuthModalProps) => {
       await signup(teamForm.leaderEmail, teamForm.leaderPassword, teamForm.leaderName);
       
       // Parse members (optional)
-      const members = [
+      const members: Team['members'] = [
         {
           name: teamForm.leaderName,
           email: teamForm.leaderEmail,

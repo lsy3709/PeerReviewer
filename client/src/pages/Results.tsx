@@ -68,7 +68,7 @@ export const Results = () => {
 
         if (evaluations.length > 0) {
           // Calculate averages
-          const totalScore = evaluations.reduce((sum, eval) => sum + eval.totalScore, 0);
+          const totalScore = evaluations.reduce((sum, evaluation) => sum + evaluation.totalScore, 0);
           const averageScore = totalScore / evaluations.length;
 
           // Calculate category averages

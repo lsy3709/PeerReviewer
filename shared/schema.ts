@@ -119,6 +119,12 @@ export const userSchema = z.object({
   createdAt: z.date()
 });
 
+export const insertUserSchema = userSchema.omit({
+  uid: true,
+  lastLoginAt: true,
+  createdAt: true
+});
+
 // Type exports
 export type Team = z.infer<typeof teamSchema>;
 export type InsertTeam = z.infer<typeof insertTeamSchema>;
@@ -127,3 +133,4 @@ export type InsertProject = z.infer<typeof insertProjectSchema>;
 export type Evaluation = z.infer<typeof evaluationSchema>;
 export type InsertEvaluation = z.infer<typeof insertEvaluationSchema>;
 export type User = z.infer<typeof userSchema>;
+export type InsertUser = z.infer<typeof insertUserSchema>;

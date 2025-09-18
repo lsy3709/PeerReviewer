@@ -84,7 +84,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       id: teamId,
       name: teamData.name || '',
       leaderId: currentUser.uid,
-      members: [{
+      members: teamData.members || [{
         name: userProfile.displayName,
         email: userProfile.email,
         role: 'leader'

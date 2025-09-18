@@ -32,7 +32,7 @@ export const Dashboard = () => {
     totalProjects: projects.length,
     receivedEvaluations: evaluations.length,
     averageScore: evaluations.length > 0 
-      ? (evaluations.reduce((sum, eval) => sum + eval.totalScore, 0) / evaluations.length / 20).toFixed(1)
+      ? (evaluations.reduce((sum, evaluation) => sum + evaluation.totalScore, 0) / evaluations.length / 20).toFixed(1)
       : '0.0',
     pendingEvaluations: 5 // This would be calculated based on available projects to evaluate
   };
@@ -116,7 +116,7 @@ export const Dashboard = () => {
     const projectEvaluations = evaluations.filter(e => e.targetProjectId === projectId);
     if (projectEvaluations.length === 0) return 0;
     
-    const totalScore = projectEvaluations.reduce((sum, eval) => sum + eval.totalScore, 0);
+    const totalScore = projectEvaluations.reduce((sum, evaluation) => sum + evaluation.totalScore, 0);
     return (totalScore / projectEvaluations.length / 20).toFixed(1);
   };
 
